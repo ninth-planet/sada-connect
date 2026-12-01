@@ -1,5 +1,22 @@
 # sada-connect
 
+Five static Arabic RTL pages (`connected`, `denied`, `failed`, `invalid`, `mismatch`), no
+build step and no dependencies. The X Agents connect flow sends people here: the 9PP Edge
+Functions `xagents-oauth-start` and `xagents-oauth-callback` redirect to
+`https://ninth-planet.github.io/sada-connect/<page>.html` (override: secret
+`XAGENTS_PAGES_BASE`), and `connected` / `mismatch` read the handle from `?h=`. The file
+names are that contract: renaming or removing a page breaks the flow.
+
+## This repo deploys on merge
+
+- GitHub Pages publishes `main` on every push: each merge runs "pages build and deployment"
+  (build, deploy, report-build-status) and creates a `github-pages` deployment (true of every
+  commit on `main` since 2026-07-21; checked 2026-12-01 on `c67cd49`). Treat every merge as a
+  production deploy, like the deploy-on-merge repos listed in the org rules below.
+- The repository is public, and Pages builds the branch with Jekyll (there is no
+  `.nojekyll`), which publishes the tracked files except dotfiles and dot-directories such as
+  `.github/` and `.claude/`. Never commit anything that should not be public.
+
 <!-- np-org-rules:v1.2 (2026-10-21) — keep this block identical across repos; edit it in one place: ~/np-rules.md -->
 
 ## Ninth Planet — org operating rules (all agents, all repos, all devices)
