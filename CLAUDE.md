@@ -17,6 +17,14 @@ names are that contract: renaming or removing a page breaks the flow.
   `.nojekyll`), which publishes the tracked files except dotfiles and dot-directories such as
   `.github/` and `.claude/`. Never commit anything that should not be public.
 
+## Checks
+
+- CI (`.github/workflows/ci.yml`, job `static-html`) runs html-validate, requires
+  `lang="ar" dir="rtl"` on every page, and runs `.github/scripts/check-rtl.mjs`: CSS names
+  sides logically (`margin-inline-start`, `text-align: start`), never left or right. Run it
+  locally with `node --test .github/scripts/check-rtl.test.mjs && node .github/scripts/check-rtl.mjs *.html`.
+  An exception goes in its `PHYSICAL_ALLOWLIST` with a reason.
+
 <!-- np-org-rules:v1.2 (2026-10-21) — keep this block identical across repos; edit it in one place: ~/np-rules.md -->
 
 ## Ninth Planet — org operating rules (all agents, all repos, all devices)

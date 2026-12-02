@@ -6,6 +6,10 @@
 #      (html-validate:recommended; the doctype rule follows the pages' lowercase
 #      <!doctype html>, which HTML treats as identical to the uppercase form).
 #   2. Every page's <html> element declares lang="ar" and dir="rtl".
+#   3. Logical CSS properties only: .github/scripts/check-rtl.mjs refuses a physical
+#      side (margin-left, text-align: right, an asymmetric margin shorthand, ...) in
+#      any <style> element or style="" attribute; its tests run first. Node built-ins
+#      only, no install. It lives under .github/ so GitHub Pages never publishes it.
 #
 # It needs no secrets and deploys nothing. GitHub Pages publishes main separately
 # (Settings -> Pages, deploy from the branch), so this job is the only check in
@@ -104,3 +108,14 @@ jobs:
             fi
           done < "$RUNNER_TEMP/html-files.txt"
           exit "$failed"
+
+      # Logical properties only (checklist item ci-web-lint). The tests prove each
+      # refused form goes red before the check runs over the pages.
+      - name: Test the logical-properties check
+        run: node --test .github/scripts/check-rtl.test.mjs
+
+      - name: Require logical CSS properties
+        run: |
+          set -euo pipefail
+          tr '\n' '\0' < "$RUNNER_TEMP/html-files.txt" \
+            | xargs -0 node .github/scripts/check-rtl.mjs
