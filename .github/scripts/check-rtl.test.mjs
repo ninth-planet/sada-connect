@@ -66,6 +66,14 @@ test("scanHtml reads <style>, @media blocks and style attributes, with line numb
   assert.equal(findings[1].line, 10);
 });
 
+test("quoted strings and earlier attribute values cannot hide or fake a declaration", () => {
+  assert.deepEqual(scanHtml(page('main{content:"}"; left:0}')).map((f) => f.property), ["left"]);
+  assert.deepEqual(scanHtml(page('main{background:url("a;b{c}.png"); padding-right:1px}')).map((f) => f.property), ["padding-right"]);
+  assert.deepEqual(scanHtml(page("main{content:'/*'; margin-left:1px}")).map((f) => f.property), ["margin-left"]);
+  assert.deepEqual(scanHtml(page("", '<a title="x>y" style="float:left">z</a>')).map((f) => f.property), ["float"]);
+  assert.deepEqual(scanHtml(page("", '<a title="a style=\'left:0\'">z</a>')), []);
+});
+
 test("custom properties are skipped", () => {
   assert.deepEqual(scanHtml(page(":root{--margin-left:1rem}")), []);
 });

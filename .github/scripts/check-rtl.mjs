@@ -162,8 +162,14 @@ function declarations(body) {
   return found;
 }
 
-// Comments replaced by spaces of the same length, so offsets stay true.
-const blankComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+// Comments, and the text inside quoted strings, replaced by spaces of the same length, so
+// offsets stay true and a "{", "}" or ";" inside content: "..." or url("...") cannot end a rule.
+const blankCommentsAndStrings = (css) =>
+  css.replace(/\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g, (token) =>
+    token.startsWith("/*")
+      ? token.replace(/[^\n]/g, " ")
+      : token[0] + token.slice(1, -1).replace(/[^\n]/g, " ") + token.at(-1),
+  );
 
 const lineAt = (text, offset) => text.slice(0, offset).split("\n").length;
 
@@ -173,7 +179,7 @@ export function scanHtml(html) {
   // <style> elements: innermost rule blocks (an @media block's rules are found inside it).
   for (const style of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
     const cssStart = style.index + style[0].indexOf(">") + 1;
-    const css = blankComments(style[1]);
+    const css = blankCommentsAndStrings(style[1]);
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const selector = rule[1].trim().replace(/\s+/g, " ");
       if (selector.startsWith("@")) continue;
@@ -185,8 +191,9 @@ export function scanHtml(html) {
       }
     }
   }
-  // style="" attributes on any element.
-  for (const attr of html.matchAll(/<([a-z][\w-]*)\b[^>]*?\sstyle\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
+  // style="" attributes on any element; quoted values of earlier attributes are skipped whole,
+  // so a ">" or a " style=" inside them neither ends the tag nor counts as the attribute.
+  for (const attr of html.matchAll(/<([a-z][\w-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
     const body = attr[3] ?? attr[4];
     const bodyStart = attr.index + attr[0].length - body.length - 1;
     for (const { property, value, offset } of declarations(body)) {
